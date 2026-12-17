@@ -21,6 +21,8 @@ AGENTS.md
 docs/*
 !docs/images/
 !docs/images/**
+# 本地开发脚本（接口契约探测里含旧线路地址、装机脚本含本机路径），不进公开仓库
+tools/
 
 # 10/29 的旧需求对话稿，已由 PRD 取代，不入库（HANDOVER §1）
 docs/asmr相关.md
