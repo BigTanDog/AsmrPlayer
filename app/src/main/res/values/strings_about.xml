@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 关于页（R12）长文案。R23 拆到独立文件，避免 strings.xml 超过 20KB 提交钩子上限；用户可见文案仍全部在资源里，不散落进代码。 -->
+<resources>
+    <string name="settings_section_about">关于</string>
+    <string name="about_title">关于</string>
+    <string name="about_entry">关于本软件</string>
+    <string name="about_close">关闭</string>
+    <string name="about_no_browser">没有可用的浏览器</string>
+    <string name="about_author">作者说</string>
+    <string name="about_author_desc">开源免费，无广告内购；关于分发与责任</string>
+    <string name="about_update">检测更新</string>
+    <string name="about_update_desc">不做自动检查，点开去项目主页看最新版本</string>
+    <string name="about_disclaimer">免责声明</string>
+    <string name="about_disclaimer_desc">内容来源、使用范围与责任边界</string>
+    <string name="about_update_current">当前版本 %1$s</string>
+    <string name="about_update_no_auto">本软件不联网检查更新，也不会在后台轮询版本号，所以这里没有「立即检查」按钮。想确认有没有新版，去项目主页看一下就行。</string>
+    <string name="about_update_repo">项目主页</string>
+    <string name="about_update_tip">如果打开后提示 404，说明仓库暂未公开或地址有变动。</string>
+    <string name="about_author_body">本软件由作者个人开发和维护，完全开源、免费使用，没有广告，也没有任何付费功能或内购，不会以任何名义向您收取费用。\n\n本软件不内置、不提供任何具体线路链接或访问地址；在线功能所需的线路地址由您自行填写，作者不对任何第三方线路的可用性与合法性负责。\n\n您可以自由安装和使用它，也欢迎推荐给身边需要的人。但本软件的著作权归作者所有：未经作者书面许可，请勿将其（含修改版、衍生版）出售、打包收费、捆绑进付费产品，或用于任何形式的商业分发。转发试用时，请保留本声明与作者署名。\n\n本软件按“现状”提供，作者不对使用它可能造成的任何损失承担责任。\n\n如果您是从商家途径花钱买到的本软件，说明您已经被骗了——作者对此概不负责，也不提供任何售后或退款。</string>
+    <string name="about_disclaimer_body">1. 本软件是一个本地音乐播放器，同时提供第三方站点（asmr.one 及其镜像站）的浏览、搜索与在线播放入口。本软件不存储、不托管、不生产任何音频内容，也不代理、不加速任何站点的数据。\n\n2. 软件内的「线路」设置只用于填写并切换您自行选择的访问地址，本软件不内置、不提供任何具体线路链接；它不提供翻墙、代理或绕过地域限制的能力，属于网络连通性设置。是否使用、如何使用以及选择哪条线路，由您自行判断并承担相应后果。\n\n3. 在线音频与字幕的著作权归原作者及发行方所有。请通过合法途径获取和使用这些内容；因您所在地区的法律法规或平台条款产生的任何纠纷，与本软件及作者无关。\n\n4. 通过本软件下载或保存的内容，请仅限您自己合法持有或已获授权的范围，请勿传播、二次分发或用于商业用途。\n\n5. 本软件只读取您主动授权的本地目录用于展示与播放音频。登录凭据（若您登录）经系统 Keystore 加密后仅保存在本机，只用去向站点发起请求，不会发送给作者或任何第三方。除网络请求所必需的信息外，本软件不收集、不上传您的播放记录或设备标识；播放进度与设置也只保存在本机。\n\n6. 本软件按“现状”提供，不附带任何明示或暗示的担保。因使用或无法使用本软件造成的直接或间接损失（包括但不限于数据丢失、设备故障、账号受限），作者不承担责任。\n\n7. 如果您不同意上述任何一条，请立即停止使用并卸载本软件。</string>
+</resources>

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 拒绝单文件 > 5,000 token（约 20 KB）的文本提交。
+# 跳过：docs/、dist/、构建产物、二进制、lockfile、日志。
+# 规则引入前已超标的文件登记在 oversize-baseline.txt：允许维持，不允许再变大。
+set -u
+
+LIMIT=20000
+ROOT=$(git rev-parse --show-toplevel) || exit 0
+BASELINE="$ROOT/.githooks/oversize-baseline.txt"
+blocked=0
+
+while IFS= read -r -d '' f; do
+  case "$f" in
+    docs/*|dist/*|gradle/wrapper/*|*/build/*|.gradle/*|.kotlin/*|\
+    *.apk|*.jar|*.png|*.jpg|*.jpeg|*.webp|*.zip|*.lock|*.log|*.hprof|local.properties)
+      continue
+      ;;
+  esac
+
+  size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  limit=$LIMIT
+  if [ -f "$BASELINE" ]; then
+    base=$(awk -v p="$f" '$2 == p { print $1; exit }' "$BASELINE")
+    if [ -n "$base" ]; then limit=$base; fi
+  fi
+
+  if [ "$size" -gt "$limit" ]; then
+    printf '✗ %s：%s B（上限 %s B）\n' "$f" "$size" "$limit" >&2
+    blocked=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if [ "$blocked" -ne 0 ]; then
+  cat >&2 <<'MSG'
+提交被拒：单文件超过 5,000 token（约 20 KB）。
+请按功能拆成几个文件后再提交；docs/、dist/、构建产物与二进制已跳过。
+MSG
+  exit 1
+fi
+
+exit 0

@@ -1,0 +1,9 @@
+# 20KB 钩子基线：这些文件在规则引入前已超标，允许维持当前大小，不得再变大。
+# 拆分后删掉对应行；新文件不享受豁免。
+31115 app/src/main/java/com/localmusic/asmr/playback/PlaybackConnection.kt
+26758 app/src/main/java/com/localmusic/asmr/feature/detail/DetailScreen.kt
+24080 app/src/main/java/com/localmusic/asmr/feature/local/LocalViewModel.kt
+22946 app/src/main/java/com/localmusic/asmr/ui/ShellScreen.kt
+22671 app/src/main/java/com/localmusic/asmr/feature/local/LocalScreen.kt
+22345 app/src/main/res/values/strings.xml
+20475 app/src/main/java/com/localmusic/asmr/data/download/DownloadEngine.kt

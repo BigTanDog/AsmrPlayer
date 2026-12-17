@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  详情页与「复制全部信息」弹窗的文案（从 strings.xml 拆出来）。
+
+  拆分原因：strings.xml 已顶到 `.githooks/pre-commit` 的单文件 20KB 硬线（基线 22,345 B，
+  R19 再加 4 条就会超），按界面拆成两个资源文件比继续压缩注释更靠谱。
+  同属 `values/`，生成的 `R.string.*` 不变，调用方不需要改。
+-->
+<resources>
+    <!-- 详情 -->
+    <string name="detail_back">返回</string>
+    <string name="detail_chip_mp3">MP3 %1$d</string>
+    <string name="detail_chip_wav">WAV %1$d</string>
+    <string name="detail_chip_other_audio">其他音频 %1$d</string>
+    <string name="detail_chip_mp4">MP4 %1$d</string>
+    <string name="detail_chip_subtitle">字幕 %1$d</string>
+    <string name="detail_chip_image">图片 %1$d</string>
+    <string name="detail_empty">这个作品没有可播放的内容</string>
+    <string name="detail_no_subtitle">这个作品没有字幕</string>
+    <string name="detail_play_failed">这条线路播不了</string>
+    <string name="detail_meta_reviews">%1$d 条评价</string>
+    <string name="detail_tags_more">+%1$d</string>
+    <!-- R19：行尾「无SE」标记 = 这条音频是"无效果音"版本（判定见 NoSeFilter）。
+         原来这个位置是 FR-D6 的「词」标记，2026-11-21 用户要求取消 -->
+    <string name="detail_no_se_badge">无SE</string>
+    <!-- R19：隐藏无SE 音频后，在 chips 下方提示"少了几条"，避免用户以为丢文件 -->
+    <string name="detail_no_se_hidden">已隐藏 %1$d 条无效果音音频</string>
+    <!-- FR-D3：元数据行要带下载量 -->
+    <string name="detail_meta_downloads">下载 %1$d</string>
+    <string name="detail_preview_close">关闭</string>
+    <string name="detail_preview_empty">这个文件是空的</string>
+    <string name="detail_more">更多</string>
+    <string name="detail_copy_all">复制全部信息</string>
+    <string name="detail_copy_all_action">全部复制</string>
+    <string name="detail_copy_line_hint">点任意一行单独复制</string>
+    <string name="detail_copied">已复制</string>
+    <string name="field_title">标题</string>
+    <string name="field_circle">社团</string>
+    <string name="field_vas">声优</string>
+    <string name="field_rj">RJ 号</string>
+    <string name="field_rate">评分</string>
+    <string name="field_reviews">评价数</string>
+    <string name="field_downloads">下载量</string>
+    <string name="field_release">发售日</string>
+    <string name="field_duration">时长</string>
+    <string name="field_tags">标签</string>
+    <string name="field_link">来源链接</string>
+</resources>

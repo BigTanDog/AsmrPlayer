@@ -1,0 +1,264 @@
+<resources>
+    <string name="app_name">ASMR Player</string>
+
+    <!-- 顶部双段控件（PRD §5.2） -->
+    <string name="tab_local">本地</string>
+    <string name="tab_online">在线</string>
+    <string name="action_settings">设置</string>
+    <string name="action_refresh">刷新</string>
+
+    <!-- 本地库：空态 -->
+    <string name="local_no_permission_title">还没指定音乐目录</string>
+    <string name="local_no_permission_desc">选一个文件夹作为音乐库。\n建议选内部存储的 Music/ASMR，\n下载的作品会自动出现在这里。</string>
+    <string name="local_no_permission_hint">只需授权一次，之后自动读取</string>
+    <string name="local_pick_folder">选择文件夹</string>
+    <string name="local_empty_title">这个文件夹是空的</string>
+    <string name="local_empty_desc">可以往里拷音频，或者返回上一级</string>
+    <string name="local_load_failed_title">读取失败</string>
+    <string name="local_root_fallback">音乐库</string>
+    <string name="local_play_all">播放全部</string>
+
+    <!-- 错误文案的唯一来源：ErrorCode → 这里（TDD §11.9 / §14） -->
+    <string name="error_network">网络不可用。检查一下网络或代理设置</string>
+    <string name="error_server">接口异常，可能是线路都挂了。稍后再试</string>
+    <string name="error_rate_limited">请求太频繁，被接口限流了。等一会儿再试</string>
+    <string name="error_not_found">作品不存在，可能已被删除或改了 id</string>
+    <string name="error_auth_required">站点要求登录，先去设置页看看线路与登录状态</string>
+    <string name="error_permission_lost">授权已失效，请重新选择目录</string>
+    <string name="error_folder_missing">文件夹已不存在，可能被删除或移走了</string>
+    <string name="error_load_failed">读取失败，请点右上角刷新重试</string>
+    <string name="error_sources_exhausted">这条线路播不了，换一条试试</string>
+    <string name="error_notification_denied">通知权限未开启：播放不受影响，但锁屏与通知栏看不到控制</string>
+    <string name="error_no_space">存储空间不够：打包需要清单体积的两倍，先清理一下</string>
+    <string name="error_download_failed">下载失败：网络或线路不稳，点重试会从断点继续</string>
+    <string name="error_save_failed">保存失败：目标位置写不进去，换个目录或检查剩余空间</string>
+
+    <!-- 本地库：列表 -->
+    <string name="local_meta_folder">%1$d 个项目 · %2$s</string>
+    <string name="local_meta_image">图片 · %1$s</string>
+    <string name="local_meta_subtitle">字幕 · %1$s</string>
+    <string name="badge_local">本地</string>
+    <string name="badge_zip">待解压</string>
+    <string name="local_archive_hint">压缩包 · 未解压，无法播放</string>
+
+    <!-- 本地库：异常与换目录 -->
+    <string name="local_folder_missing_title">文件夹已不存在</string>
+    <string name="local_folder_missing_desc">可能被删除或移走了。\n点右上角刷新，或长按左上角换目录</string>
+    <string name="local_change_root_title">音乐目录</string>
+    <string name="local_change_root_desc">点上面任意一个切换目录树；换一个目录会重新读取，原授权仍保留在系统里。</string>
+    <string name="local_change_root_confirm">重新选择</string>
+    <string name="local_search_hint">在当前目录搜索</string>
+    <string name="local_search_empty">没有匹配的文件</string>
+    <string name="local_search_clear">清空</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_retry">重试</string>
+
+    <!-- 图片查看器（S7） -->
+    <string name="image_viewer_close">关闭</string>
+    <string name="image_viewer_counter">%1$d / %2$d</string>
+    <string name="image_viewer_save">保存到…</string>
+    <string name="image_viewer_save_copy">另存一份…</string>
+    <string name="image_viewer_saving">下载中 %1$d%%</string>
+    <string name="image_viewer_saved">已保存</string>
+    <string name="image_viewer_load_failed">图片没加载出来，检查网络后再点一次</string>
+
+    <!-- 下载（S7） -->
+    <string name="download_menu_entry">下载到本机</string>
+    <string name="download_menu_manage">下载管理</string>
+    <string name="download_panel_title">下载</string>
+    <string name="download_panel_summary">%1$d 个文件 · %2$s</string>
+    <string name="download_panel_no_audio_new">这个作品没有可下载的音轨</string>
+    <string name="download_panel_start">开始下载</string>
+    <string name="download_panel_no_space">空间不够：需要 %1$s，现在可用 %2$s</string>
+    <string name="download_panel_subtitle_skipped">已跳过 %1$d 条与所选音频不同名的字幕</string>
+    <string name="download_page_title">下载</string>
+    <string name="download_section_active">正在下载 · %1$d</string>
+    <string name="download_section_waiting">等待中 · %1$d</string>
+    <string name="download_section_done">已完成 · %1$d</string>
+    <string name="download_empty">还没有下载任务。在作品详情页的 ⋯ 里选「下载到本机」</string>
+    <string name="download_state_pending">排队中</string>
+    <string name="download_state_paused">已暂停</string>
+    <string name="download_state_packing">正在打包…</string>
+    <string name="download_state_pending_save">已下完 · 待保存</string>
+    <string name="download_state_saving">正在保存 %1$d%%</string>
+    <string name="download_state_saving_simple">正在保存…</string>
+    <string name="download_state_save_failed">保存失败 · 点「保存到…」重选位置</string>
+    <string name="download_state_saved">已保存</string>
+    <string name="download_state_failed">失败：%1$s</string>
+    <string name="download_files">%1$d/%2$d 个文件</string>
+    <string name="download_speed">%1$s/s</string>
+    <string name="download_eta">剩 %1$s</string>
+    <string name="download_action_pause">暂停</string>
+    <string name="download_action_resume">继续</string>
+    <string name="download_action_cancel">取消</string>
+    <string name="download_action_save">保存到…</string>
+    <string name="download_action_remove">移除</string>
+    <string name="download_action_clear">清除已完成</string>
+    <string name="download_toast_queued">已加入下载</string>
+    <string name="download_toast_already">这个格式已经在下载</string>
+    <string name="download_toast_saved">已保存</string>
+    <string name="download_toast_kept">已保留，可在下载页再保存</string>
+    <string name="download_badge_local">本地</string>
+    <string name="download_badge_zip">待解压</string>
+
+    <!-- 在线 -->
+    <string name="online_search_hint">搜索作品标题或社团</string>
+    <!-- R20 搜索模式（对应 asmr.one 的 $tag: / $tagw: / $circle: / $va: 语法） -->
+    <string name="online_mode_desc">搜索模式</string>
+    <string name="online_mode_keyword">关键词</string>
+    <string name="online_mode_tag">标签</string>
+    <string name="online_mode_tagw">低愿力</string>
+    <string name="online_mode_circle">社团</string>
+    <string name="online_mode_va">声优</string>
+    <!-- 标签名是简体中文（「后宫」「低语」），日文汉字会搜不到，所以占位要写明 -->
+    <string name="online_hint_tag">输入中文标签名</string>
+    <string name="online_hint_tagw">输入中文标签名（含低愿力）</string>
+    <string name="online_hint_circle">输入社团名</string>
+    <string name="online_hint_va">输入声优名</string>
+    <string name="online_search_action">搜索</string>
+    <string name="online_empty">没有匹配的作品</string>
+    <string name="online_retry">重试</string>
+    <string name="online_line_dialog_title">手动指定线路</string>
+    <!-- R23：开源版不提供任何具体线路链接，提示里也不能出现具体域名 -->
+    <string name="online_line_hint">输入线路域名或完整 URL</string>
+    <string name="online_line_save">保存</string>
+    <string name="online_line_clear">恢复默认线路</string>
+    <string name="online_line_unset">请输入线路</string>
+    <string name="online_line_invalid">线路格式不正确，请检查后重试</string>
+    <string name="online_line_failing">（连不上，检查域名）</string>
+    <!-- R23：未配置线路时在线页整屏空态；不发起任何网络请求 -->
+    <string name="online_no_line">请先到右上角设置 → 线路填写线路</string>
+    <string name="online_end">没有更多了</string>
+    <string name="online_order_latest">最新</string>
+    <string name="online_order_hot">最热</string>
+    <string name="online_order_rated">评分</string>
+    <!-- R21：四个字太挤，用户要求缩成「中文」；语义仍是 subtitle=1 -->
+    <string name="online_subtitle_only">中文</string>
+    <!-- R21：搜索态固定 order=dl_count&amp;sort=desc，原来的「按站点相关度排序」是错的 -->
+    <string name="online_order_search_locked">按销量倒序排序</string>
+    <!-- R21：官方榜单两档（POST /api/recommender/*） -->
+    <string name="online_order_popular">热门</string>
+    <string name="online_order_recommend">推荐</string>
+    <string name="online_tag_subtitle">字幕</string>
+
+    <!-- 播放 -->
+    <string name="notif_channel_playback">播放控制</string>
+    <string name="player_collapse">收起播放页</string>
+    <!-- R20：播放页点标题打开作品详情，取详情失败时提示 -->
+    <string name="player_open_detail_failed">打不开作品详情，检查一下网络</string>
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_prev">上一首</string>
+    <string name="player_next">下一首</string>
+    <string name="player_repeat_off">顺序</string>
+    <string name="player_repeat_all">循环</string>
+    <string name="player_repeat_one">单曲</string>
+    <string name="player_sleep">定时</string>
+    <string name="player_sleep_title">睡眠定时</string>
+    <string name="player_sleep_off">关闭定时</string>
+    <string name="player_sleep_minutes">%1$d 分钟后停止</string>
+    <string name="player_sleep_active">将在 %1$s 后停止</string>
+    <string name="player_sleep_after_current">播完当前曲停止</string>
+    <string name="player_sleep_after_current_active">播完当前曲后停止（已开启）</string>
+    <!-- R13：自定义分钟数（1–600），确认按钮在「取消」左边 -->
+    <string name="player_sleep_custom">自定义…</string>
+    <string name="player_sleep_custom_hint">输入分钟数</string>
+    <string name="player_sleep_custom_unit">分钟</string>
+    <string name="player_sleep_custom_invalid">请输入 1–600 之间的整数</string>
+    <string name="player_confirm">确认</string>
+    <string name="player_queue">队列</string>
+    <!-- 设计稿 .sheet h4：标题后用「 · 7 首」的弱化计数，不再是括号 -->
+    <string name="player_queue_count_suffix"> · %1$d 首</string>
+    <string name="player_queue_remove">移除</string>
+    <string name="player_debug_break_stream">调试：首级地址已置坏（再长按标题恢复）</string>
+    <string name="player_no_track">还没有播放内容</string>
+    <string name="player_no_lyric">这一首没有字幕</string>
+    <string name="player_lyrics_empty">暂无歌词</string>
+
+    <!-- 进度恢复 -->
+    <string name="resume_message">上次听到 %1$s，要继续吗？</string>
+    <string name="resume_continue">继续</string>
+    <string name="resume_restart">从头播放</string>
+
+    <!-- 设置页（PRD §4.7） -->
+    <string name="settings_back">返回</string>
+    <string name="player_cancel">取消</string>
+    <string name="settings_section_account">账号</string>
+    <string name="settings_collection_list">收藏页显示</string>
+    <string name="settings_section_library">音乐库</string>
+    <string name="settings_library_active">读取：%1$s · %2$s</string>
+    <string name="settings_library_active_slot">读取：%1$s</string>
+    <string name="settings_library_switch_hint">点另一个目录切换本地页读取哪一个；金色圆点标的是当前读取的目录。当前行可更换或移除。</string>
+    <string name="settings_active_internal">内部存储</string>
+    <string name="settings_active_sd">SD 卡</string>
+    <string name="settings_root">内部存储目录</string>
+    <string name="settings_root_none">未授权，点这里选择</string>
+    <string name="settings_sd">SD 卡目录</string>
+    <string name="settings_download">下载管理</string>
+    <string name="settings_download_none">没有任务</string>
+    <string name="settings_download_active">%1$d 个进行中</string>
+    <string name="settings_download_total">%1$d 个任务</string>
+    <string name="settings_sd_none">未添加，点这里添加</string>
+    <string name="settings_sd_change">更换</string>
+    <string name="settings_sd_remove">移除</string>
+    <string name="settings_section_playback">播放</string>
+    <string name="settings_stop_on_task_removed">从最近任务划掉时停止播放</string>
+    <string name="settings_stop_on_task_removed_desc">关掉后划掉任务仍继续播，需要保活生效</string>
+    <string name="settings_section_online">在线</string>
+    <string name="settings_mirror">线路</string>
+    <string name="settings_hide_no_se">隐藏无效果音音频</string>
+    <string name="settings_hide_no_se_desc">目录名或文件名带「無SE」「SEなし」等标记的音频，在详情页不显示，下载也不含它们</string>
+    <string name="settings_section_lyric">歌词</string>
+    <string name="settings_prefer_chinese">优先显示中文翻译</string>
+    <string name="settings_prefer_chinese_desc">同一首有多个语言字幕时选中文，没中文则用通用版</string>
+    <string name="settings_section_background">后台</string>
+    <string name="settings_keepalive">后台保活引导</string>
+    <string name="settings_keepalive_desc">澎湃 OS 需要手动允许自启动、关闭省电限制，否则熄屏后会被杀</string>
+    <string name="settings_notification">通知权限</string>
+    <string name="settings_notification_on">已开启</string>
+    <string name="settings_version">版本 %1$s</string>
+
+    <!-- 账号与个人内容（P3 / S8） -->
+    <string name="account_row_title">asmr.one 账号</string>
+    <string name="account_row_none">未登录</string>
+    <string name="account_row_logged_in">已登录 · %1$s</string>
+    <string name="account_row_expired">登录已失效，点这里重新登录</string>
+    <string name="account_login_title">登录 asmr.one</string>
+    <string name="account_login_hint">使用你在 asmr.one 的账号登录，凭据仅保存在本机</string>
+    <string name="account_name">账号</string>
+    <string name="account_password">密码</string>
+    <string name="account_login_action">登录</string>
+    <string name="account_cancel">取消</string>
+    <string name="account_logout">退出登录</string>
+    <string name="account_logout_confirm_title">退出登录？</string>
+    <string name="account_logout_confirm_message">只清除本机保存的凭据，播放进度不受影响。</string>
+    <string name="account_error_empty">请填写账号和密码</string>
+    <string name="account_error_credentials">账号或密码错误</string>
+    <string name="account_session_expired">登录已失效，请回设置重新登录</string>
+    <string name="personal_collection">我的收藏</string>
+    <string name="personal_playlists">播放列表</string>
+    <string name="personal_progress">我的进度</string>
+    <string name="personal_reviewed">我的评价</string>
+    <string name="personal_empty">这里还没有内容</string>
+    <string name="personal_context_label">当前标签</string>
+    <string name="personal_clear_tag">清除标签</string>
+    <string name="personal_by">作者 %1$s</string>
+    <string name="personal_works_count">%1$d 个作品</string>
+    <string name="personal_status_marked">已标记</string>
+    <string name="personal_status_listening">在听</string>
+    <string name="personal_status_listened">已听</string>
+    <!-- 接口把账号自带的两个列表返回成 __SYS_PLAYLIST_MARKED / __SYS_PLAYLIST_LIKED，显示层翻成中文 -->
+    <string name="personal_sys_marked">我标记的</string>
+    <string name="personal_sys_liked">我喜欢的</string>
+    <!-- 二级页标题：右侧空白处写清楚"我在哪一页 / 哪一档"（用户反馈 2026-11-01） -->
+    <string name="personal_collection_title">我的收藏 · %1$s</string>
+    <string name="personal_playlist_feed_title">播放列表 · %1$s</string>
+
+    <!-- 保活引导 -->
+    <string name="keepalive_title">后台保活</string>
+    <string name="keepalive_desc">熄屏后仍要继续播放，需要做两件事：\n\n1. 允许自启动\n   设置 → 应用设置 → 授权管理 → 自启动 → 找到 ASMR Player 打开\n\n2. 关闭省电限制\n   设置 → 应用设置 → 应用管理 → ASMR Player → 省电策略 → 选「无限制」\n\n澎湃 OS 还会在「最近任务」里定时清理后台，建议把本应用加锁（下拉卡片 → 点锁图标）。</string>
+    <string name="keepalive_open_settings">打开应用设置</string>
+    <string name="keepalive_later">以后再说</string>
+    <!-- 非小米系机型用这份：各家 ROM 入口不同，只写通用路径，不写具体菜单名 -->
+    <string name="keepalive_desc_generic">熄屏后仍要继续播放，建议做两件事：\n\n1. 允许自启动（部分机型在「权限管理 / 应用启动管理」里）\n2. 关闭对本应用的省电限制（电池 → 电池优化 → 不优化）\n\n如果系统在清理后台时把播放器杀掉，通知栏会一起消失——把它加进「最近任务」的锁定列表通常也有用。</string>
+</resources>

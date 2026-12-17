@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+app/build/
+build.log
+build2.log
+
+# 构建产物：APK 一律不入库
+*.apk
+# 例外：dist/ 里放的是**对外分发的安装包**（README 的下载链接指向它），必须入库
+!dist/*.apk
+
+# 调试截图：一律放 docs/screenshots/，且不入库
+dev_*.png
+docs/screenshots/
+
+# 开发文档与协作约定只保留在作者本地（旧历史保存在本地 archive 分支），不进公开仓库；
+# 仅保留 README 引用的界面截图 docs/images/
+AGENTS.md
+docs/*
+!docs/images/
+!docs/images/**
+
+# 10/29 的旧需求对话稿，已由 PRD 取代，不入库（HANDOVER §1）
+docs/asmr相关.md
+
+# 本机路径，不入库
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 系统
+Thumbs.db
