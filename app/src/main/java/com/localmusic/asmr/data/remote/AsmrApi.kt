@@ -2,6 +2,7 @@ package com.localmusic.asmr.data.remote
 
 import com.localmusic.asmr.data.remote.dto.AuthResponseDto
 import com.localmusic.asmr.data.remote.dto.LoginRequest
+import com.localmusic.asmr.data.remote.dto.PlaylistWorksRequest
 import com.localmusic.asmr.data.remote.dto.PlaylistsResponseDto
 import com.localmusic.asmr.data.remote.dto.RecommenderRequest
 import com.localmusic.asmr.data.remote.dto.ReviewRequest
@@ -20,11 +21,11 @@ import retrofit2.http.Query
 /**
  * 接口定义。匿名可用的部分只读；账号相关的部分（P3 / S8）多了一个登录与一个"标记/取消标记"。
  *
- * 路径来自 `Zyakusen/tsukiyo`（MIT）的源码实证，见 TDD §4.1。
+ * 路径来自 `Zyakusen/tsukiyo`（MIT）与 asmr.one 前端包 `app.c5f7e7ac.js` 的源码实证，见 TDD §4.1。
  * **域名不写在这里**：由 `MirrorFailoverInterceptor` 在运行时改写。
  *
- * 两个还没写进来的接口（`get-work-exist-status-in-my-playlists`、`get-default-mark-target-playlist`）
- * 等 S-5 抓到响应体形态再补——现在写就是凭猜测定返回类型，等于埋一个必然返工的坑。
+ * R24 起补上播放列表收藏的三个接口（`get-work-exist-status-in-my-playlists` 与 add/remove）：
+ * 只把作品加入 / 移出**已有**播放列表，不新建 / 编辑 / 删除播放列表（decisions/050）。
  */
 interface AsmrApi {
 
@@ -123,6 +124,32 @@ interface AsmrApi {
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int = PAGE_SIZE,
     ): WorksResponse
+
+    /**
+     * 当前作品在各个播放列表里的存在状态（R24，详情页爱心弹窗的数据源）。
+     *
+     * 返回结构与 [playlists] 同构，每条多一个 `exist`；`version=2` 是网站同款参数。
+     * `workID` 与加入时的 `works` 一样用作品数字 id。
+     */
+    @GET("api/playlist/get-work-exist-status-in-my-playlists")
+    suspend fun workPlaylistStatus(
+        @Query("workID") workId: Long,
+        @Query("page") page: Int,
+        @Query("pageSize") pageSize: Int = PAGE_SIZE,
+        @Query("version") version: Int = 2,
+    ): PlaylistsResponseDto
+
+    /**
+     * 把作品加入某个播放列表（R24）。网页端 `PlaylistDropdownItems` 点勾就调它。
+     *
+     * 响应体形态网站未使用，故用 [Response] 只看状态码；写接口不进 `Mirrors.shouldRetry` 白名单。
+     */
+    @POST("api/playlist/add-works-to-playlist")
+    suspend fun addWorksToPlaylist(@Body body: PlaylistWorksRequest): Response<Unit>
+
+    /** 把作品从某个播放列表移除（R24），body 与 [addWorksToPlaylist] 相同 */
+    @POST("api/playlist/remove-works-from-playlist")
+    suspend fun removeWorksFromPlaylist(@Body body: PlaylistWorksRequest): Response<Unit>
 
     companion object {
         const val PAGE_SIZE = 20

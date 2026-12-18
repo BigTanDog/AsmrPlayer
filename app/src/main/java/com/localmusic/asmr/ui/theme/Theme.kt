@@ -55,6 +55,9 @@ internal val TEXT_4 = Color(0xFF6E655D)
 /** 设计稿 `--gold`：评分、收藏与「当前读取目录」的金点共用 */
 internal val GOLD = Color(0xFFC6A275)
 
+/** R24：详情页爱心「已收藏」的暖红（草稿第 8 屏 #C97D7D）；未收藏用 `onSurfaceVariant` 灰 */
+internal val FAVORITE_ON = Color(0xFFC97D7D)
+
 @Composable
 fun AsmrTheme(content: @Composable () -> Unit) {
     MaterialTheme(

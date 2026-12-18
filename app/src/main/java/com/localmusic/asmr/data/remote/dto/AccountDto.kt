@@ -52,6 +52,23 @@ data class PlaylistDto(
     val mainCoverUrl: String? = null,
     val created_at: String? = null,
     val updated_at: String? = null,
+    /**
+     * 只有 `get-work-exist-status-in-my-playlists` 会带这个字段（R24）：
+     * 当前作品是否在这个播放列表里。普通 `get-playlists` 返回里恒为 null。
+     */
+    val exist: Boolean? = null,
+)
+
+/**
+ * `POST /api/playlist/add-works-to-playlist` 与 `remove-works-from-playlist` 的 body（R24）。
+ *
+ * 与网页前端 `app.c5f7e7ac.js` 的 `{id, works}` 逐字一致：**`id` 是 String**（见 [PlaylistDto.id]），
+ * `works` 是作品数字 id 列表。两个写接口的响应体网站都未读取，只判 2xx。
+ */
+@Keep
+data class PlaylistWorksRequest(
+    val id: String,
+    val works: List<Long>,
 )
 
 @Keep

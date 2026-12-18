@@ -41,6 +41,7 @@ internal fun CollectionPage(
             api = container.remote.api,
             authStore = container.authStore,
             initialSource = FeedSource.Review(filter),
+            favoriteRevision = container.favoriteRevision,
         ),
     )
     // 设置里换了档位：切数据源并重取（首次组合是同一个源，setSource 内部会 no-op）
@@ -65,7 +66,11 @@ internal fun PlaylistsPage(
     bottomBar: (@Composable () -> Unit)?,
 ) {
     val playlistViewModel: PlaylistViewModel = viewModel(
-        factory = PlaylistViewModel.factory(container.remote.api, container.authStore),
+        factory = PlaylistViewModel.factory(
+            api = container.remote.api,
+            authStore = container.authStore,
+            favoriteRevision = container.favoriteRevision,
+        ),
     )
     PlaylistScreen(
         viewModel = playlistViewModel,
@@ -98,6 +103,7 @@ internal fun TagFeedPage(
             api = container.remote.api,
             authStore = container.authStore,
             initialSource = source,
+            favoriteRevision = container.favoriteRevision,
         ),
     )
     LaunchedEffect(source) { tagViewModel.setSource(source) }

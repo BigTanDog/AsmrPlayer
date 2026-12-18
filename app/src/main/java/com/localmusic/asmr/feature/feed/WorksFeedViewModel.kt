@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,11 @@ class WorksFeedViewModel(
     private val api: AsmrApi,
     private val authStore: AuthStore,
     initialSource: FeedSource,
+    /**
+     * 播放列表收藏变更信号（R24）：当前源是 [FeedSource.Playlist] 时，收到变化就重取首屏，
+     * 保证刚在详情页收藏的作品能在对应播放列表里看到。其余源（作品流 / 收藏）不受影响。
+     */
+    favoriteRevision: StateFlow<Int>,
 ) : ViewModel() {
 
     /**
@@ -66,6 +72,13 @@ class WorksFeedViewModel(
 
     init {
         refresh()
+        viewModelScope.launch {
+            // drop(1)：首值是当前版本号，VM 初次创建时由上面的 refresh() 取数；
+            // 只有之后真的发生收藏变更才刷新（无变化时保持「关页再进不重取」）
+            favoriteRevision.drop(1).collect {
+                if (source is FeedSource.Playlist) refresh()
+            }
+        }
     }
 
     /** 重试 / 同条件重取：失败时保留已有列表（PRD FR-O8） */
@@ -161,9 +174,13 @@ class WorksFeedViewModel(
     companion object {
         private const val TAG = "Feed"
 
-        fun factory(api: AsmrApi, authStore: AuthStore, initialSource: FeedSource): ViewModelProvider.Factory =
-            viewModelFactory {
-                initializer { WorksFeedViewModel(api, authStore, initialSource) }
-            }
+        fun factory(
+            api: AsmrApi,
+            authStore: AuthStore,
+            initialSource: FeedSource,
+            favoriteRevision: StateFlow<Int>,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { WorksFeedViewModel(api, authStore, initialSource, favoriteRevision) }
+        }
     }
 }

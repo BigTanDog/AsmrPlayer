@@ -27,7 +27,11 @@ import com.localmusic.asmr.playback.QueueSnapshotStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -111,6 +115,19 @@ class AppContainer(context: Context) {
 
     /** 队列快照：进程被杀后重开 App，靠它恢复上次的队列与位置（R4 反馈 #5） */
     val queueSnapshots: QueueSnapshotStore = QueueSnapshotStore(appContext)
+
+    /**
+     * 播放列表收藏的变更信号（R24）：只在内存里，不落盘。
+     *
+     * 详情页加入 / 移出播放列表成功后 +1，已存在的播放列表页与标签作品流据此刷新，
+     * 保证「去播放列表能找到刚收藏的作品」；没有收藏变化时保持原本「关页再进不重取」。
+     */
+    private val _favoriteRevision = MutableStateFlow(0)
+    val favoriteRevision: StateFlow<Int> = _favoriteRevision.asStateFlow()
+
+    fun notifyFavoritesChanged() {
+        _favoriteRevision.update { it + 1 }
+    }
 
     /** 应用级播放连接：界面销毁后仍然有效，所以不放在 Activity/ViewModel 里 */
     val playback: PlaybackConnection =

@@ -123,7 +123,9 @@ class R5RegressionTest {
         // R19 把 Header 从 DetailScreen.kt 拆到了 DetailHeader.kt（控 20KB 单文件基线），
         // 断言本身不变，只是跟着代码换了文件。
         val text = source("feature/detail/DetailHeader.kt")
-        val start = text.indexOf("internal fun DetailHeader(work: WorkDto)")
+        // R24 起 Header 扩展了收藏爱心参数（showFavorite / favorited / onFavoriteClick），
+        // 断言本身不变，只把匹配串从完整签名改为函数名前缀（否则会被默认参数卡住）。
+        val start = text.indexOf("internal fun DetailHeader(")
         assertTrue("没找到 DetailHeader", start >= 0)
         // 注意：Header 自己就以 "private fun" 开头，不能拿它当截断标记（会切出空串让断言失效）
         val nextFun = text.indexOf("@Composable", start + 10)

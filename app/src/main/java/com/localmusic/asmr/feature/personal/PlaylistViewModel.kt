@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -28,6 +29,11 @@ import kotlinx.coroutines.launch
 class PlaylistViewModel(
     private val api: AsmrApi,
     private val authStore: AuthStore,
+    /**
+     * 播放列表收藏变更信号（R24）：详情页加入 / 移出收藏成功后 +1，
+     * 这里重取列表刷新卡片上的作品数；没有收藏变化时不重取（保留关页再进不重取）。
+     */
+    favoriteRevision: StateFlow<Int>,
 ) : ViewModel() {
 
     data class UiState(
@@ -50,6 +56,10 @@ class PlaylistViewModel(
 
     init {
         refresh()
+        viewModelScope.launch {
+            // drop(1)：跳过当前值（首次数据由上面的 refresh() 取），只响应之后的收藏变更
+            favoriteRevision.drop(1).collect { refresh() }
+        }
     }
 
     fun refresh() {
@@ -81,14 +91,9 @@ class PlaylistViewModel(
             authStore.ensureLoaded()
             val response = api.playlists(page = page + 1)
             val received = response.playlists.orEmpty()
-            val added = ArrayList<PlaylistDto>(received.size)
-            received.forEach { playlist ->
-                val id = playlist.id ?: return@forEach
-                if (id.isNotBlank() && seen.add(id)) added += playlist
-            }
+            val added = PlaylistPaging.mergePage(seen, received)
             page += 1
             response.pagination?.totalCount?.takeIf { it > 0 }?.let { total = it }
-            if (received.isEmpty()) total = page * AsmrApi.PAGE_SIZE
 
             _state.update {
                 it.copy(
@@ -96,7 +101,7 @@ class PlaylistViewModel(
                     loading = false,
                     loadingMore = false,
                     error = null,
-                    endReached = !hasMore(),
+                    endReached = !hasMore(received.size),
                 )
             }
         } catch (e: Exception) {
@@ -115,17 +120,18 @@ class PlaylistViewModel(
         }
     }
 
-    private fun hasMore(): Boolean = when {
-        total <= 0 -> true
-        else -> page * AsmrApi.PAGE_SIZE < total
-    }
+    private fun hasMore(received: Int): Boolean =
+        PlaylistPaging.hasMore(page = page, totalCount = total, received = received)
 
     companion object {
         private const val TAG = "Playlist"
 
-        fun factory(api: AsmrApi, authStore: AuthStore): ViewModelProvider.Factory =
-            viewModelFactory {
-                initializer { PlaylistViewModel(api, authStore) }
-            }
+        fun factory(
+            api: AsmrApi,
+            authStore: AuthStore,
+            favoriteRevision: StateFlow<Int>,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { PlaylistViewModel(api, authStore, favoriteRevision) }
+        }
     }
 }

@@ -4,13 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -37,6 +46,7 @@ import coil.compose.AsyncImage
 import com.localmusic.asmr.R
 import com.localmusic.asmr.core.fmtDuration
 import com.localmusic.asmr.data.remote.dto.WorkDto
+import com.localmusic.asmr.ui.theme.FAVORITE_ON
 import com.localmusic.asmr.ui.theme.GOLD
 import com.localmusic.asmr.ui.theme.TEXT_3
 
@@ -48,7 +58,14 @@ import com.localmusic.asmr.ui.theme.TEXT_3
  * 这里是**唯一**挂着 `CompositingStrategy.Offscreen` 的地方，别删（G7 上整块文字会不画，坑 39）。
  */
 @Composable
-internal fun DetailHeader(work: WorkDto) {
+internal fun DetailHeader(
+    work: WorkDto,
+    /** R24：登录后才显示爱心；未登录 / 凭据未读完为 false（PRD FR-A2） */
+    showFavorite: Boolean = false,
+    /** 任意播放列表包含该作品 = 实心（用户 2026-12-18 口径） */
+    favorited: Boolean = false,
+    onFavoriteClick: () -> Unit = {},
+) {
     // FR-D4：标签超 4 个折叠成「+N」，点一下展开全部；换作品时回到折叠态
     var tagsExpanded by remember(work.id) { mutableStateOf(false) }
     // 必须带离屏图层：LG G7（Android 10）上这一整块文字会被合成器跳过——语义树有节点、
@@ -117,7 +134,8 @@ internal fun DetailHeader(work: WorkDto) {
             )
         }
 
-        // 第二行：评分用琥珀（设计稿 C3 的语义色 `--gold`），其余用第三级灰
+        // 第二行：评分用琥珀（设计稿 C3 的语义色 `--gold`），其余用第三级灰。
+        // R24：这一行右侧固定 16dp 放收藏爱心（文字 weight 自适应屏宽）；没有元信息时也显示爱心
         val secondaryMeta = buildList {
             if (work.dl_count > 0) {
                 add(AnnotatedString(stringResource(R.string.detail_meta_downloads, work.dl_count)))
@@ -134,22 +152,48 @@ internal fun DetailHeader(work: WorkDto) {
             }
             work.release?.takeIf { it.isNotBlank() }?.let { add(AnnotatedString(it)) }
         }
-        if (secondaryMeta.isNotEmpty()) {
+        if (secondaryMeta.isNotEmpty() || showFavorite) {
             Spacer(Modifier.height(7.dp))
-            Text(
-                text = buildAnnotatedString {
-                    secondaryMeta.forEachIndexed { i, part ->
-                        if (i > 0) append(" · ")
-                        append(part)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (secondaryMeta.isNotEmpty()) {
+                    Text(
+                        text = buildAnnotatedString {
+                            secondaryMeta.forEachIndexed { i, part ->
+                                if (i > 0) append(" · ")
+                                append(part)
+                            }
+                        },
+                        color = TEXT_3,
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (showFavorite) {
+                    IconButton(onClick = onFavoriteClick) {
+                        Icon(
+                            imageVector = if (favorited) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = stringResource(
+                                if (favorited) R.string.detail_favorite_on else R.string.detail_favorite_off
+                            ),
+                            tint = if (favorited) FAVORITE_ON else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
                     }
-                },
-                color = TEXT_3,
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+                } else {
+                    // 不显示爱心时补回右边距，与其它文字行的 16dp 一致（4dp + 12dp）
+                    Spacer(Modifier.width(12.dp))
+                }
+            }
         }
 
         val tags = work.tags.orEmpty().mapNotNull { it.name }.filter { it.isNotBlank() }

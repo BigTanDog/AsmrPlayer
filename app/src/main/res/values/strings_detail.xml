@@ -45,4 +45,14 @@
     <string name="field_duration">时长</string>
     <string name="field_tags">标签</string>
     <string name="field_link">来源链接</string>
+    <!-- R24：详情页收藏（加入 / 移出播放列表，见 decisions/050） -->
+    <string name="detail_favorite_off">收藏到播放列表</string>
+    <string name="detail_favorite_on">已收藏，点击管理播放列表</string>
+    <string name="favorite_dialog_title">收藏到播放列表</string>
+    <string name="favorite_dialog_empty">账号里还没有播放列表</string>
+    <string name="favorite_dialog_done">完成</string>
+    <string name="favorite_checked">已收藏</string>
+    <string name="favorite_added">已添加到 %1$s</string>
+    <string name="favorite_removed">已从 %1$s 移除</string>
+    <string name="favorite_failed">操作失败：%1$s</string>
 </resources>

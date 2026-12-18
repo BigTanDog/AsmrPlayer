@@ -1,5 +1,6 @@
 package com.localmusic.asmr.feature.detail
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,18 +50,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.localmusic.asmr.R
+import com.localmusic.asmr.appContainer
 import com.localmusic.asmr.core.error.ErrorMessages
 import com.localmusic.asmr.data.remote.FlatTrack
 import com.localmusic.asmr.data.remote.NoSeFilter
 import com.localmusic.asmr.data.remote.dto.WorkDto
 import com.localmusic.asmr.feature.image.ImageRef
+import com.localmusic.asmr.feature.personal.PlaylistNames
 import com.localmusic.asmr.data.download.DownloadStatus
 import com.localmusic.asmr.playback.PlaybackIds
 import com.localmusic.asmr.ui.common.DownloadBadge
@@ -106,6 +112,43 @@ fun DetailScreen(
     val work = state.work
     var menuOpen by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
+
+    // R24 收藏到播放列表：VM 在这里建（不走 ShellScreen，那边贴 20KB 提交基线）；
+    // key 跟 work.id 走，合并详情后 id 从 0 补全时会换到正确的 VM 并重新取数。
+    val context = LocalContext.current
+    val container = context.appContainer
+    val favoriteViewModel: FavoritePlaylistsViewModel = viewModel(
+        key = "favorite-${work.id}",
+        factory = FavoritePlaylistsViewModel.factory(
+            api = container.remote.api,
+            authStore = container.authStore,
+            workId = work.id,
+            onChanged = container::notifyFavoritesChanged,
+        ),
+    )
+    val favorite by favoriteViewModel.state.collectAsState()
+
+    // 结果提示统一在详情页弹（弹窗关着也看得到）；消费一次即清，避免重组重复弹
+    LaunchedEffect(favorite.notice) {
+        val notice = favorite.notice ?: return@LaunchedEffect
+        val text = when (notice) {
+            is FavoriteNotice.Changed -> {
+                val name = PlaylistNames.resOf(notice.playlistName)?.let { context.getString(it) }
+                    ?: notice.playlistName.orEmpty()
+                context.getString(
+                    if (notice.added) R.string.favorite_added else R.string.favorite_removed,
+                    name,
+                )
+            }
+
+            is FavoriteNotice.Failed -> context.getString(
+                R.string.favorite_failed,
+                context.getString(ErrorMessages.resOf(notice.error)),
+            )
+        }
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        favoriteViewModel.consumeNotice()
+    }
 
     BackHandler(onBack = onClose)
 
@@ -189,7 +232,14 @@ fun DetailScreen(
                 .weight(1f),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
         ) {
-            item { DetailHeader(work) }
+            item {
+                DetailHeader(
+                    work = work,
+                    showFavorite = favorite.loggedIn,
+                    favorited = favorite.favorited,
+                    onFavoriteClick = favoriteViewModel::openDialog,
+                )
+            }
 
             item {
                 if (state.loading) {
@@ -345,6 +395,16 @@ fun DetailScreen(
 
     if (showInfo) {
         WorkInfoDialog(work = work, onDismiss = { showInfo = false })
+    }
+
+    if (favorite.dialogOpen) {
+        FavoritePlaylistDialog(
+            state = favorite,
+            onDismiss = favoriteViewModel::closeDialog,
+            onRetry = favoriteViewModel::retry,
+            onLoadMore = favoriteViewModel::loadMore,
+            onToggle = favoriteViewModel::toggle,
+        )
     }
 
     // FR-D6a 的后半句：没有对应音频的字幕，行内展开文本预览

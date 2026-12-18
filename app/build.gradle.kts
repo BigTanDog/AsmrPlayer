@@ -43,9 +43,10 @@ android {
         // / R21 在线加官方「热门 / 推荐」两档 1.0.5（versionCode 17）
         // / R22 在线换列表（排序 / 中文 / 搜索 / 刷新）回到顶部 1.0.6（versionCode 18）
         // / R23 默认线路空白 + 首次有效线路绑定默认 + 恢复默认线路 1.0.7（versionCode 19）
+        // / R24 详情页收藏（加入/移出播放列表，爱心 + 弹窗）1.0.8（versionCode 20）
         // 规则（用户 2026-11-07 定）：每做一处小改动，末位 +1；versionCode 必须同步 +1（否则装不上）
-        versionCode = 19
-        versionName = "1.0.7"
+        versionCode = 20
+        versionName = "1.0.8"
     }
 
     signingConfigs {
