@@ -411,6 +411,7 @@ internal fun ShellScreen() {
                 onOpenImage = { items, index -> viewer = ViewerState(items, index) },
                 onDownload = { showDownloadPanel = true },
                 onOpenDownloads = { showDownloads = true },
+                onOpenWork = { detailWork = it },
                 // 传函数而不是值：详情接口 merge 回来的 source_id 可能和列表那条不一样
                 statusOf = statusOf,
                 // 当前播放态从播放器派生，不在详情页存副本（R9）。

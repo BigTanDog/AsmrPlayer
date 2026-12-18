@@ -1,6 +1,7 @@
 package com.localmusic.asmr.data.remote
 
 import com.localmusic.asmr.data.remote.dto.AuthResponseDto
+import com.localmusic.asmr.data.remote.dto.ItemNeighborsRequest
 import com.localmusic.asmr.data.remote.dto.LoginRequest
 import com.localmusic.asmr.data.remote.dto.PlaylistWorksRequest
 import com.localmusic.asmr.data.remote.dto.PlaylistsResponseDto
@@ -56,6 +57,14 @@ interface AsmrApi {
      */
     @POST("api/recommender/recommend-for-user")
     suspend fun recommendForUser(@Body body: RecommenderRequest): WorksResponse
+
+    /**
+     * 「相似作品」（R25）。详情页加载时调用，匿名可用；返回结构与 [works] 同构。
+     *
+     * 网站只在 `works` 非空时显示相似作品（一般 20 条）；`itemId` 必须是数字 id。
+     */
+    @POST("api/recommender/item-neighbors")
+    suspend fun itemNeighbors(@Body body: ItemNeighborsRequest): WorksResponse
 
     /** 详情。字段是列表接口的超集，直接复用 [WorkDto]，多的字段 Gson 会忽略 */
     @GET("api/work/{id}")

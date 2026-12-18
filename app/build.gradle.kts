@@ -44,9 +44,10 @@ android {
         // / R22 在线换列表（排序 / 中文 / 搜索 / 刷新）回到顶部 1.0.6（versionCode 18）
         // / R23 默认线路空白 + 首次有效线路绑定默认 + 恢复默认线路 1.0.7（versionCode 19）
         // / R24 详情页收藏（加入/移出播放列表，爱心 + 弹窗）1.0.8（versionCode 20）
+        // / R25 详情页相似作品（chips 末位标签 + 页内作品列表）1.0.9（versionCode 21）
         // 规则（用户 2026-11-07 定）：每做一处小改动，末位 +1；versionCode 必须同步 +1（否则装不上）
-        versionCode = 20
-        versionName = "1.0.8"
+        versionCode = 21
+        versionName = "1.0.9"
     }
 
     signingConfigs {

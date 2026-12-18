@@ -18,12 +18,14 @@ import com.localmusic.asmr.data.remote.StreamUrlResolver
 import com.localmusic.asmr.data.remote.SubtitleFetcher
 import com.localmusic.asmr.data.remote.TrackKind
 import com.localmusic.asmr.data.remote.TrackTree
+import com.localmusic.asmr.data.remote.dto.ItemNeighborsRequest
 import com.localmusic.asmr.data.remote.dto.WorkDto
 import com.localmusic.asmr.data.download.DownloadPlan
 import com.localmusic.asmr.data.settings.SettingsStore
 import com.localmusic.asmr.feature.image.ImageRef
 import com.localmusic.asmr.playback.MediaItemFactory
 import com.localmusic.asmr.playback.PlaybackIds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,6 +51,13 @@ data class DetailUiState(
      * 否则会出现"列表里看不见、点下一首却播到了"这种前后不一致。
      */
     val hideNoSe: Boolean = false,
+    /**
+     * 相似作品（R25）：`item-neighbors` 首屏最多 20 条（与网站一致）。
+     * 空列表表示没有相似作品（或请求失败），界面不显示「相似作品」chip。
+     */
+    val neighbors: List<WorkDto> = emptyList(),
+    /** 下半区当前是否切到「相似作品」列表（详情页内 tab，R25） */
+    val showSimilar: Boolean = false,
 ) {
     /**
      * 详情页真正要渲染的音轨（R19）。
@@ -111,9 +120,13 @@ class DetailViewModel(
     private val _state = MutableStateFlow(DetailUiState(work = work))
     val state: StateFlow<DetailUiState> = _state.asStateFlow()
 
+    /** 相似作品只请求一次（首屏 20 条）；id 为 0 时等详情合并出 id 后再补一次 */
+    private var neighborsRequested = false
+
     init {
         load()
         fetchWorkInfo()
+        loadNeighbors()
         viewModelScope.launch {
             settings.hideNoSe.collect { hide ->
                 // 隐藏后当前 chip 可能整个消失（该格式只有无SE 版），要跟着落到还存在的组上
@@ -138,12 +151,38 @@ class DetailViewModel(
                     .getOrNull()
                 if (fresh != null) {
                     _state.update { it.copy(work = mergeWork(it.work, fresh)) }
+                    // 稀疏 DTO 的 id 为 0 时，合并出真实 id 后再取相似作品
+                    loadNeighbors()
                 }
                 // 标题补上了就说明这次拿到了完整详情，不用再打接口
                 if (!_state.value.work.title.isNullOrBlank()) return@launch
                 if (attempt < WORK_INFO_ATTEMPTS - 1) delay(WORK_INFO_RETRY_MS)
             }
             Log.w(TAG, "work(${work.id}) 头部字段始终不完整，只能按列表数据渲染")
+        }
+    }
+
+    /**
+     * 相似作品（R25）：`POST api/recommender/item-neighbors`，只取首屏 20 条（网站同样只显示 20 条）。
+     *
+     * 这是辅助内容：失败只记日志、不弹错误条——没有数据就不显示「相似作品」chip，
+     * 不打断详情页主流程（与 [fetchWorkInfo] 的静默兜底同一口径）。
+     */
+    private fun loadNeighbors() {
+        if (neighborsRequested) return
+        val id = _state.value.work.id
+        if (id <= 0L) return
+        neighborsRequested = true
+        viewModelScope.launch {
+            try {
+                val response = api.itemNeighbors(ItemNeighborsRequest(itemId = id))
+                val works = response.works.orEmpty().filter { it.id != 0L }
+                if (works.isNotEmpty()) _state.update { it.copy(neighbors = works) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "neighbors($id) fetch failed", e)
+            }
         }
     }
 
@@ -161,7 +200,14 @@ class DetailViewModel(
         }
     }
 
-    fun selectGroup(group: DetailGroup) = _state.update { it.copy(group = group) }
+    fun selectGroup(group: DetailGroup) =
+        _state.update { it.copy(group = group, showSimilar = false) }
+
+    /** 切到「相似作品」列表（R25，详情页内 tab）；没有相似作品时不动 */
+    fun selectSimilar() {
+        if (_state.value.neighbors.isEmpty()) return
+        _state.update { it.copy(showSimilar = true) }
+    }
 
     /**
      * TDD §14：「音轨 `streamUrl` 全空 → 该行置灰」。

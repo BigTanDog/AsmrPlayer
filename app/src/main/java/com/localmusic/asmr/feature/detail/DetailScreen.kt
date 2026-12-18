@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +70,7 @@ import com.localmusic.asmr.feature.personal.PlaylistNames
 import com.localmusic.asmr.data.download.DownloadStatus
 import com.localmusic.asmr.playback.PlaybackIds
 import com.localmusic.asmr.ui.common.DownloadBadge
+import com.localmusic.asmr.ui.common.WorkCard
 import com.localmusic.asmr.ui.common.blockTouchesBelow
 import com.localmusic.asmr.ui.theme.TEXT_3
 
@@ -89,6 +91,11 @@ fun DetailScreen(
     onDownload: () -> Unit = {},
     /** ⋯ → 下载管理：进下载队列页 */
     onOpenDownloads: () -> Unit = {},
+    /**
+     * R25：在「相似作品」列表里点某作品 → 打开它的详情。
+     * ShellScreen 接 `detailWork = it`（替换当前详情，单层叠加）；从新详情返回回到原底页。
+     */
+    onOpenWork: (WorkDto) -> Unit = {},
     /**
      * 三态角标（S7）：与在线列表同一枚。
      *
@@ -271,7 +278,8 @@ fun DetailScreen(
                 return@LazyColumn
             }
 
-            if (!state.loading && state.groups.isEmpty()) {
+            // 既没有音轨也没有相似作品时才是真正的空；只有相似作品时仍要露出 chips 行的「相似作品」
+            if (!state.loading && state.groups.isEmpty() && state.neighbors.isEmpty()) {
                 item {
                     Box(
                         Modifier.fillMaxWidth().padding(32.dp),
@@ -286,14 +294,14 @@ fun DetailScreen(
                 }
             }
 
-            if (state.groups.isNotEmpty()) {
+            if (state.groups.isNotEmpty() || state.neighbors.isNotEmpty()) {
                 stickyHeader {
                     // 吸顶：音轨有 15 条以上时，不吸顶就得先滚回顶部才能切 chip
                     Box(Modifier.background(MaterialTheme.colorScheme.background)) {
                         Column {
-                            Chips(state, viewModel::selectGroup)
+                            Chips(state, viewModel::selectGroup, viewModel::selectSimilar)
                             // R19：隐藏了无SE 音频就说出来。否则"怎么少了几首"只能靠猜
-                            if (state.hiddenNoSeCount > 0) {
+                            if (!state.showSimilar && state.hiddenNoSeCount > 0) {
                                 Text(
                                     text = stringResource(
                                         R.string.detail_no_se_hidden,
@@ -308,8 +316,32 @@ fun DetailScreen(
                     }
                 }
 
-                val group = state.group
-                if (group == DetailGroup.IMAGE) {
+                if (state.showSimilar) {
+                    // R25：相似作品列表 = 在线作品流同款卡片（WorkCard），只取首屏 20 条不分页
+                    items(state.neighbors, key = { it.id }) { neighbor ->
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                            WorkCard(
+                                work = neighbor,
+                                onClick = { onOpenWork(neighbor) },
+                                status = statusOf(neighbor),
+                            )
+                        }
+                    }
+                    item {
+                        Box(
+                            Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.online_end),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                fontSize = 10.5.sp,
+                            )
+                        }
+                    }
+                } else {
+                    val group = state.group
+                    if (group == DetailGroup.IMAGE) {
                     val rows = state.visible.chunked(3)
                     items(rows.size, key = { it }) { rowIndex ->
                         Row(
@@ -383,6 +415,7 @@ fun DetailScreen(
                     }
                 }
             }
+            }
         }
 
         // 没有迷你条时也要占出导航栏高度，保证 LazyColumn 修饰符不随播放状态变化（R4 #1）。
@@ -452,9 +485,16 @@ fun DetailScreen(
  * R3 起 mp3 与 wav 是两颗 chip：同一作品常常同时给两套格式，
  * 挤在一颗「音轨 n」里用户没法按格式挑（用户反馈 #3）。
  * 最多 6 颗（MP3 / WAV / 其他音频 / MP4 / 字幕 / 图片），窄屏放不下，所以横向可滚。
+ *
+ * R25：有相似作品时在最后追加一颗动作型 chip「相似作品」——它不是格式组，
+ * 点了把下方内容区切成相似作品列表（`state.showSimilar`），再点任一格式 chip 切回。
  */
 @Composable
-private fun Chips(state: DetailUiState, onSelect: (DetailGroup) -> Unit) {
+private fun Chips(
+    state: DetailUiState,
+    onSelect: (DetailGroup) -> Unit,
+    onSimilar: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -468,10 +508,17 @@ private fun Chips(state: DetailUiState, onSelect: (DetailGroup) -> Unit) {
             Chip(
                 // 条数与下面的行同源（都读 shownTracks）：隐藏无SE 后 chip 上的数字也要跟着变
                 text = stringResource(groupLabelRes(group), state.countOf(group)),
-                selected = state.group == group,
+                selected = !state.showSimilar && state.group == group,
             ) {
                 onSelect(group)
             }
+        }
+        if (state.neighbors.isNotEmpty()) {
+            Chip(
+                text = stringResource(R.string.detail_chip_similar),
+                selected = state.showSimilar,
+                onClick = onSimilar,
+            )
         }
     }
 }

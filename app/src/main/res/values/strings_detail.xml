@@ -54,5 +54,6 @@
     <string name="favorite_checked">已收藏</string>
     <string name="favorite_added">已添加到 %1$s</string>
     <string name="favorite_removed">已从 %1$s 移除</string>
+    <string name="detail_chip_similar">相似作品</string>
     <string name="favorite_failed">操作失败：%1$s</string>
 </resources>

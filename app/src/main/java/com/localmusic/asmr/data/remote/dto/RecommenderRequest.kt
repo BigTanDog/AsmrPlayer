@@ -21,3 +21,19 @@ data class RecommenderRequest(
     val subtitle: Int = 0,
     val recommenderUuid: String? = null,
 )
+
+/**
+ * `POST api/recommender/item-neighbors` 的请求体（R25，详情页「相似作品」）。
+ *
+ * 字段与 asmr.one 前端 `requestNeighbors()` 逐字一致（`decisions/051`）：
+ * - `itemId` 是**作品数字 id**（传 `"RJ416809"` 会 400 `itemId: Invalid value`）；
+ * - 两个数组必须固化为 `[]`（Gson 默认会把空列表写成 `[]`，不能置 null）；
+ * - 网站只取首屏 20 条，App 同样只拉一页，不传 `page` / `pageSize`。
+ */
+@Keep
+data class ItemNeighborsRequest(
+    val keyword: String = "",
+    val itemId: Long,
+    val localSubtitledWorks: List<String> = emptyList(),
+    val withPlaylistStatus: List<String> = emptyList(),
+)
